@@ -1,0 +1,53 @@
+#!/bin/bash
+
+usage_exit() {
+    local PROG=$(basename "$0")
+    cat <<EOS >&2
+$PROG -- find a file towards the root directory
+
+$PROG [OPTIONS] FILENAME
+
+OPTIONS
+    -d  show the directory path of a found file
+    -h  show this help
+EOS
+    exit 1
+}
+
+ONLY_DIRNAME=false
+while getopts dh OPT; do
+    case "$OPT" in
+        d)
+            ONLY_DIRNAME=true
+            ;;
+        h)
+            usage_exit
+            ;;
+    esac
+done
+shift $((OPTIND - 1))
+
+if [[ $# -eq 0 ]]; then
+    usage_exit
+fi
+
+FILENAME="$1"
+dir=$(pwd)
+while :; do
+    f="$dir/$FILENAME"
+
+    if [[ -f "$f" ]]; then
+        if [[ "$ONLY_DIRNAME" == "true" ]]; then
+            echo "$(dirname "$f")"
+        else
+            echo "$f"
+        fi
+        exit 0
+    fi
+
+    if [[ "$dir" == "/" ]]; then
+        exit 1
+    fi
+
+    dir=$(dirname "$dir")
+done
